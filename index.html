@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="theme-color" content="#00ffaa">
+<link rel="manifest" href="manifest.json">
+<title>Reiketsu Player</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: #020617;
+  color: #00ffaa;
+  text-align: center;
+}
+
+h1 {
+  text-shadow: 0 0 15px #00ffaa;
+}
+
+input {
+  padding: 12px;
+  width: 70%;
+  border-radius: 10px;
+  border: none;
+  background: #0f172a;
+  color: #00ffaa;
+}
+
+button {
+  padding: 12px;
+  border: none;
+  background: #00ffaa;
+  color: black;
+  border-radius: 10px;
+}
+
+.song {
+  margin: 10px;
+  padding: 10px;
+  background: #0f172a;
+  border-radius: 10px;
+}
+
+iframe {
+  width: 100%;
+  height: 200px;
+  border: none;
+}
+</style>
+
+</head>
+
+<body>
+
+<h1>🎮 REIKETSU PLAYER</h1>
+
+<input id="search" placeholder="Buscar música...">
+<button onclick="search()">Buscar</button>
+
+<div id="results"></div>
+
+<iframe id="player"></iframe>
+
+<script>
+async function search() {
+  let q = document.getElementById("search").value;
+  let res = await fetch(`https://ytsearch.vercel.app/api?q=${q}`);
+  let data = await res.json();
+
+  let div = document.getElementById("results");
+  div.innerHTML = "";
+
+  data.slice(0,10).forEach(v => {
+    let el = document.createElement("div");
+    el.className = "song";
+    el.innerText = v.title;
+
+    el.onclick = () => {
+      document.getElementById("player").src =
+      `https://www.youtube.com/embed/${v.videoId}?autoplay=1`;
+    };
+
+    div.appendChild(el);
+  });
+}
+
+// instalar service worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
+</script>
+
+</body>
+</html>
